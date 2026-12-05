@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Quiz de Biologia — Centro de Estudos Sosô</title>
+  <style>
+    :root { --bg:#080b14; --surface:#0e1424; --card:#12192b; --border:rgba(148,163,184,0.16); --text:#f8fafc; --muted:#94a3b8; --purple:#7c3aed; --purple-l:#a78bfa; --ok:#34d399; --err:#f87171; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; min-height:100vh; display:flex; flex-direction:column; }
+    .container { max-width:920px; width:100%; margin:0 auto; padding:20px 16px 40px; flex:1; }
+    h1 { font-size:clamp(1.5rem,3.6vw,2rem); font-weight:800; margin-bottom:4px; }
+    h1 span { color:var(--purple-l); }
+    .sub { color:var(--muted); font-size:.9rem; margin-bottom:20px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:22px; margin-bottom:16px; }
+    .btn { appearance:none; border:1px solid rgba(167,139,250,.4); background:linear-gradient(135deg,#7c3aed,#6d28d9); color:#fff; padding:11px 18px; border-radius:10px; font-weight:700; cursor:pointer; font-size:.9rem; }
+    .alt-btn { width:100%; text-align:left; padding:12px 14px; border-radius:11px; border:1px solid var(--border); background:var(--surface); color:var(--text); margin-top:8px; cursor:pointer; font-size:.92rem; line-height:1.45; }
+    .alt-btn:hover { border-color:var(--purple-l); }
+    .alt-btn.ok { border-color:var(--ok); background:rgba(16,185,129,.16); }
+    .alt-btn.err { border-color:var(--err); background:rgba(239,68,68,.16); }
+    .empty { text-align:center; padding:38px 18px; border:1px dashed var(--border); border-radius:16px; color:var(--muted); }
+    footer { text-align:center; font-size:.8rem; color:var(--muted); padding:18px; border-top:1px solid var(--border); }
+  </style>
+<style id="soso-nav-css">
+  .soso-nav-wrap { background:rgba(8,11,20,.94); border-bottom:1px solid rgba(139,92,246,.34); padding:10px 16px 0; position:sticky; top:0; z-index:900; backdrop-filter:blur(12px); }
+  .soso-nav-inner { max-width:980px; margin:0 auto; display:flex; flex-direction:column; gap:8px; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  .soso-brand { color:#f8fafc; text-decoration:none; font-weight:800; font-size:1.05rem; display:inline-flex; align-items:center; gap:8px; }
+  .soso-brand span { color:#a78bfa; }
+  .soso-tabs { display:flex; gap:6px; }
+  .soso-tab { text-decoration:none; font-size:.82rem; font-weight:700; padding:8px 14px; border-radius:10px 10px 0 0; border:1px solid rgba(148,163,184,.16); border-bottom:none; color:#94a3b8; background:rgba(14,20,36,.75); position:relative; bottom:-1px; }
+  .soso-tab.active { background:linear-gradient(135deg,#7c3aed,#6d28d9); border-color:#a78bfa; color:#fff; }
+</style></head>
+<body><div class="soso-nav-wrap"><div class="soso-nav-inner"><a href="index.html" class="soso-brand">🧬 Centro de Estudos <span>Sosô</span></a><nav class="soso-tabs"><a href="index.html" class="soso-tab">🏠 Início</a><a href="quiz.html" class="soso-tab active">🎮 Quiz</a><a href="fichas.html" class="soso-tab ">📑 Fichas</a></nav></div></div>
+  <div class="container">
+    <h1>Quiz de <span>Biologia</span></h1>
+    <p class="sub">Pratique questões comentadas por disciplina.</p>
+    <div id="quizRoot"></div>
+  </div>
+  <footer>📅 Última atualização: <strong>05/12/2026 20:28</strong></footer>
+  <script>
+    const QUESTOES = [];
+    let idx = 0, score = 0, answered = false;
+    function esc(s) { return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+    function render() {
+      const root = document.getElementById('quizRoot');
+      if (!QUESTOES.length) {
+        root.innerHTML = '<div class="empty">Nenhuma questão cadastrada ainda. Adicione questões em <code>materias/docs/Questões/Banco_de_Questões.md</code> e rode <code>python3 scripts/publicar.py</code>.</div>';
+        return;
+      }
+      if (idx >= QUESTOES.length) {
+        root.innerHTML = `<div class="card"><h2>🎉 Fim da rodada!</h2><p style="margin:12px 0;color:var(--muted);">Acertos: <strong>${score} / ${QUESTOES.length}</strong></p><button class="btn" onclick="idx=0;score=0;render();">Jogar Novamente</button></div>`;
+        return;
+      }
+      answered = false;
+      const q = QUESTOES[idx];
+      const altsHtml = Object.entries(q.alternativas).map(([k, v]) =>
+        `<button class="alt-btn" id="alt-${k}" onclick="pick('${k}')"><strong>${k})</strong> ${esc(v)}</button>`
+      ).join('');
+      root.innerHTML = `
+        <div class="card">
+          <div style="font-size:.78rem;color:var(--purple-l);font-weight:700;margin-bottom:8px;">${esc(q.disciplina)} · ${esc(q.assunto)} (${idx+1}/${QUESTOES.length})</div>
+          <p style="font-size:1rem;line-height:1.55;margin-bottom:14px;">${esc(q.enunciado)}</p>
+          <div>${altsHtml}</div>
+          <div id="fbBox" style="display:none;margin-top:14px;padding:12px;border-radius:10px;background:rgba(14,20,36,.9);border:1px solid var(--border);font-size:.88rem;line-height:1.5;"></div>
+          <button class="btn" id="nextBtn" style="display:none;margin-top:14px;" onclick="idx++;render();">Próxima →</button>
+        </div>`;
+    }
+    function pick(k) {
+      if (answered) return;
+      answered = true;
+      const q = QUESTOES[idx];
+      if (k === q.gabarito) score++;
+      document.getElementById('alt-' + q.gabarito)?.classList.add('ok');
+      if (k !== q.gabarito) document.getElementById('alt-' + k)?.classList.add('err');
+      const fb = document.getElementById('fbBox');
+      fb.style.display = 'block';
+      fb.innerHTML = `<strong>${k === q.gabarito ? '✅ Acertou!' : '❌ Gabarito: ' + q.gabarito}</strong><br><div style="margin-top:6px;color:var(--muted);">${esc(q.explicacao || '')}</div>`;
+      document.getElementById('nextBtn').style.display = 'inline-block';
+    }
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Centro de Estudos Sosô — Área Biológica</title>
+  <meta name="description" content="Plataforma de estudos para área biológica: Quiz de questões e Fichas de revisão rápida.">
+  <meta name="theme-color" content="#080b14">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <style>
+    :root {
+      --bg: #080b14;
+      --surface: #0e1424;
+      --surface-card: #12192b;
+      --surface-hover: #172038;
+      --border: rgba(148, 163, 184, 0.14);
+      --text: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --purple-primary: #7c3aed;
+      --purple-dark: #6d28d9;
+      --purple-light: #a78bfa;
+      --purple-border: rgba(139, 92, 246, 0.34);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 75% 45% at 15% -5%, rgba(124, 58, 237, 0.16) 0%, transparent 60%),
+        radial-gradient(ellipse 55% 40% at 90% 10%, rgba(45, 212, 191, 0.08) 0%, transparent 55%);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 28px 16px 20px;
+      line-height: 1.5;
+    }
+    .container { width: 100%; max-width: 920px; margin: 0 auto; }
+    header { padding: 6px 0 24px; display: flex; align-items: center; gap: 16px; }
+    .brand-mark {
+      width: 50px; height: 50px; border-radius: 14px;
+      background: linear-gradient(145deg, rgba(124, 58, 237, 0.28) 0%, rgba(99, 102, 241, 0.12) 100%);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      box-shadow: 0 8px 24px rgba(124, 58, 237, 0.18);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 1.5rem;
+    }
+    h1 { font-size: clamp(1.6rem, 4vw, 2.15rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.12; }
+    h1 .title-accent { color: var(--purple-light); }
+    p.subtitle { font-size: 0.94rem; color: var(--text-muted); margin-top: 4px; }
+    .home-tabs-wrap {
+      display: flex; align-items: flex-end; gap: 8px;
+      border-bottom: 1px solid var(--purple-border); margin-bottom: 22px;
+    }
+    .home-tab-btn {
+      appearance: none; border: 1px solid var(--purple-light); border-bottom: none;
+      background: linear-gradient(135deg, var(--purple-primary) 0%, var(--purple-dark) 100%);
+      color: #ffffff; font-family: inherit; font-size: 0.87rem; font-weight: 700;
+      padding: 10px 17px; border-radius: 12px 12px 0 0; position: relative; bottom: -1px;
+      box-shadow: 0 -4px 18px rgba(124, 58, 237, 0.3);
+    }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+    @media (min-width: 640px) { .grid { grid-template-columns: 1fr 1fr; } }
+    .app-card {
+      background: linear-gradient(180deg, rgba(22, 31, 52, 0.92) 0%, var(--surface-card) 100%);
+      border: 1px solid var(--border); border-radius: 18px; padding: 22px 20px 20px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      text-decoration: none; color: inherit; position: relative; overflow: hidden;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.24);
+    }
+    .app-card::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--card-accent, #818cf8) 0%, transparent 85%);
+      opacity: 0.65;
+    }
+    .app-card:hover {
+      transform: translateY(-3px); border-color: var(--purple-border);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36);
+    }
+    .card-header { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+    .icon-box {
+      width: 46px; height: 46px; border-radius: 13px; display: flex;
+      align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0;
+      background: rgba(129, 140, 248, 0.13); border: 1px solid rgba(129, 140, 248, 0.34);
+    }
+    .card-fichas .icon-box { background: rgba(45, 212, 191, 0.12); border-color: rgba(45, 212, 191, 0.32); }
+    .card-title-group h2 { font-size: 1.14rem; font-weight: 700; }
+    .card-tag {
+      font-size: 0.67rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 2px 8px; border-radius: 6px; display: inline-block; margin-top: 4px;
+      background: rgba(129, 140, 248, 0.13); color: #818cf8; border: 1px solid rgba(129, 140, 248, 0.34);
+    }
+    .card-fichas .card-tag { background: rgba(45, 212, 191, 0.12); color: #2dd4bf; border-color: rgba(45, 212, 191, 0.32); }
+    .card-desc { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px; }
+    .feature-list { list-style: none; margin-bottom: 20px; display: flex; flex-direction: column; gap: 7px; }
+    .feature-list li { font-size: 0.83rem; color: var(--text-secondary); display: flex; align-items: flex-start; gap: 8px; }
+    .feature-list li::before { content: "•"; font-weight: 800; color: var(--card-accent, #818cf8); }
+    .btn-enter {
+      width: 100%; padding: 11px 16px; border-radius: 12px; font-size: 0.89rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      background: rgba(124, 58, 237, 0.14); border: 1px solid rgba(139, 92, 246, 0.32); color: #ede9fe;
+      transition: all 0.2s ease;
+    }
+    .app-card:hover .btn-enter {
+      background: linear-gradient(135deg, var(--purple-primary), var(--purple-dark));
+      border-color: var(--purple-light); color: #ffffff;
+    }
+    footer { text-align: center; font-size: 0.8rem; color: var(--text-muted); padding: 28px 0 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand-mark" aria-hidden="true">🧬</div>
+      <div>
+        <h1>Centro de Estudos <span class="title-accent">Sosô</span></h1>
+        <p class="subtitle">Área Biológica — Quiz de treino ativo e fichas de revisão rápida em um só lugar.</p>
+      </div>
+    </header>
+
+    <nav class="home-tabs-wrap">
+      <span class="home-tab-btn">🧬 Treino &amp; Revisão</span>
+    </nav>
+
+    <div class="grid">
+      <a href="quiz.html" class="app-card" style="--card-accent:#818cf8;">
+        <div>
+          <div class="card-header">
+            <div class="icon-box">🎮</div>
+            <div class="card-title-group">
+              <h2>Quiz de Biologia</h2>
+              <span class="card-tag">Prática &amp; Fixação</span>
+            </div>
+          </div>
+          <p class="card-desc">Treino dinâmico em Verdadeiro ou Falso (V/F) e Questões de Múltipla Escolha por disciplina.</p>
+          <ul class="feature-list">
+            <li>Questões comentadas com justificativa de cada alternativa</li>
+            <li>Modo Prática Rápida (V/F) gerado a partir das fichas</li>
+            <li>Revisão automática dos erros e contagem de acertos</li>
+          </ul>
+        </div>
+        <div class="btn-enter">Abrir Quiz →</div>
+      </a>
+
+      <a href="fichas.html" class="app-card card-fichas" style="--card-accent:#2dd4bf;">
+        <div>
+          <div class="card-header">
+            <div class="icon-box">📑</div>
+            <div class="card-title-group">
+              <h2>Fichas de Revisão</h2>
+              <span class="card-tag">Leitura &amp; Memorização</span>
+            </div>
+          </div>
+          <p class="card-desc">Dicas diretas, pontos-chave e frases de memorização organizadas por disciplina e assunto.</p>
+          <ul class="feature-list">
+            <li>Matérias da área biológica organizadas por tópicos</li>
+            <li>Badges visuais e Frases de Memorização em destaque</li>
+            <li>Modo Claro/Escuro e leitura otimizada no celular</li>
+          </ul>
+        </div>
+        <div class="btn-enter">Abrir Fichas →</div>
+      </a>
+    </div>
+
+    <footer>
+      <p>📅 Última atualização: <strong>05/12/2026 20:28</strong></p>
+    </footer>
+  </div>
+</body>
+</html>
