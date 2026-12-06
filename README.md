@@ -22,3 +22,4 @@ python3 scripts/publicar.py
    git push -u origin main
    ```
 3. No GitHub: **Settings → Pages → Source: Deploy from a branch → Branch `main` / `/docs` → Save**.
+# centroestudos
